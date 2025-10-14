@@ -20,8 +20,24 @@ export default class EmailNotificationSender extends NotificationSender {
     });
 
     if (res.error) {
+    let res;
+    try {
+      console.log('[Notification] invoking function', this.functionName, 'payload:', payload);
+      res = await supabase.functions.invoke(this.functionName, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      console.log('[Notification] function invoke result', res);
+    } catch (err) {
+      // network or client error
+      throw new Error(`Failed to send a request to the Edge Function: ${String(err)}`);
+    }
+
+    if (res.error) {
+      // supabase client returns { error } on failures
       throw new Error(res.error.message || 'Notification function failed');
     }
     return res;
+  }
   }
 }
